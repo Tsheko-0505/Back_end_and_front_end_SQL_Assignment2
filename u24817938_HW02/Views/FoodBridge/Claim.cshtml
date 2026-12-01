@@ -1,0 +1,98 @@
+﻿<!--I added a viewmodel called FoodBridgeData using https://www.youtube.com/watch?v=NfUccG5faBQ&t=288s-->
+<!--I am only using the (single) item model so i am using the model itself not modelview -->
+@model u24817938_HW02.ViewModels.FoodBridgeModel //https://www.c-sharpcorner.com/blogs/how-to-use-multiple-models-in-one-view-in-asp-net-mvc
+@{
+	//I am going to select a single item from the viewmodel.Item without using a loop
+	//	https://learn.microsoft.com/en-us/dotnet/api/system.linq.enumerable.firstordefault?view=net-10.0
+	var selectedItem = Model.Item.FirstOrDefault();
+}
+<!--Use body to display background image-->
+<body style="background-image: url(@ViewBag.BackgroundImageSrc)">
+</body>
+
+<form id="ClaimForm" asp-controller="FoodBridge" asp-action="Claim" method="post">
+	<div class="row">
+		<!--Column 1-->
+		<div class="col-8">
+			<div>
+				<h1>@selectedItem.ItemQuantity @selectedItem.ItemName</h1>
+			</div>
+			<!--Next line-->
+			<div class="row">
+				<div class="col-2"></div>
+				<div class="col">
+					<h3>looking for a good home meal before @selectedItem.ItemBestBeforeData</h3>
+				</div>
+			</div>
+			<!--Next line-->
+			<br>
+			<div>
+				<h5>@selectedItem.ItemSuburb Qty @selectedItem.ItemQuantity
+				@selectedItem.ItemName @selectedItem.ItemStorage Best before @selectedItem.ItemBestBeforeData</h5>
+				<input type="hidden" name="itemID" value="@selectedItem.ItemID" />
+			</div>
+			<!--Next line-->
+			<br>
+			<div>
+				<h4>Item Notes</h4>
+			</div>
+			<!--Next line-->
+			<div>
+				<h5>@selectedItem.ItemNote</h5>
+			</div>
+			<!--Next line-->
+			<br>
+			<div>
+				<h4>Your Details</h4>
+			</div>
+			<div class="row">
+				<div class="col-4">
+					<div><h3>Full Name</h3></div>
+					<div>
+						<select required class="outline" name="userID" id="fullname" placeholder="Dropdown" onchange ="getUserphoneNumber()"
+							asp-items="@(new SelectList(Model.User, "UserID", "UserFirstName"))">
+							<!--this is how to get hidden text: https://stackoverflow.com/questions/5805059/how-do-i-make-a-placeholder-for-a-select-box-->
+							<option value = "" disabled selected hidden>Dropdown</option>
+						</select>
+					</div>
+				</div>
+				<div class="col-4">
+					<div><h3>Phone Number</h3></div>
+					<div>
+						<input id="phonenumber" disabled>
+					</div>
+				</div>
+			</div>
+			<br>
+			<!--button-->
+			<div class="row">
+				<div class="col-2"></div>
+				<div class="col-4">
+					<button class="outline button" type="submit">Claim Now</button>
+				</div>
+			</div>
+		</div>
+		<!--Column 1-->
+		<div class="col-4">
+			<img src="@ViewBag.ImageSrc" class="image_size"/>
+		</div>
+	</div>
+</form>
+
+<script>
+	function getUserphoneNumber(){
+		var userID = document.getElementById("fullname").value;
+
+		//show a message that the userid is selected
+		//alert("Select UserId: "+userID);
+
+		@foreach (var item in Model.User)
+		{
+			<text>
+				if ("@item.UserID" == userID){
+					document.getElementById("phonenumber").value = "@item.UserPhoneNumber";
+				}
+			</text>
+		}
+	}
+</script>

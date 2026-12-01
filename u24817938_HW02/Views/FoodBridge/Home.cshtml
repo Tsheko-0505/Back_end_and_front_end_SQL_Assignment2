@@ -1,0 +1,72 @@
+﻿@model u24817938_HW02.ViewModels.FoodBridgeModel //https://www.c-sharpcorner.com/blogs/how-to-use-multiple-models-in-one-view-in-asp-net-mvc
+
+@{
+	ViewData["Title"] = "Home";
+	//In the FoodBridgeController, create a view for this page
+	
+	//Count the items whose status is Claimed
+	//https://learn.microsoft.com/en-us/dotnet/api/system.linq.enumerable.count?view=net-10.0
+	int claimedCount = Model.Item.Count(i => i.ItemStatus == "Claimed");
+
+	//Gets the claimed items
+	var claimedItems = Model.Item.Where(i => i.ItemStatus == "Claimed").ToList();
+}
+<!--Use body to display background image-->
+<body style="background-image: url(@ViewBag.BackgroundImageSrc)">
+</body>
+<form >
+	<div class="row">
+		<!--Column 1-->
+		
+		<div class="col-4">
+			<!--Skip lines-->
+		<br>
+		<br>
+		<br>
+		<br>
+		<br>
+		<br>
+		<br>
+		<br>
+		<br>
+		<br>
+		<br>
+		<br>
+		<br>
+		<br>
+			<h6>Meals Shared @claimedCount</h6>
+			<div class = "outline" style="background-color: white;">
+				<!--forloop with display each item that has been claimed-->
+				@foreach (var item in claimedItems){
+					<h5>@item.ItemName claimed by @item.ItemClaimedBy</h5>
+				}
+				
+			</div>
+		</div>
+		<!--Column 2-->
+		<div class="col-8">
+			<h1 style="font-size:100px; text-align: center;">Rescue food,</h1>
+			<h1 style="font-size:100 px; text-align: center;">feed community.</h1>
+			<!--Subsection-->
+			<div class="row">
+				<!--Column 1-->
+				<div class="col-4">
+
+				</div >
+				<!--Column 2-->
+				<div class="col-4">
+					<h4 style="font-size:30px;">What we do?</h4>
+					<h5 style="font-size:25px;">With a focus on moving surplus food to the people who need it.
+						FoodBridge makes it easy to rescue food and feed community.
+					</h5>
+					<br>
+					<!--Button as link https://stackoverflow.com/questions/2503923/html-button-calling-an-mvc-controller-and-action-method -->
+					<button required class="outline button" type="button" style="color:orange border 3px"
+							onclick="location.href='@Url.Action("Listing","FoodBridge")'"  id="viewlisting">View Listing
+					</button>
+				</div>
+			</div>
+		</div>
+	</div>
+
+</form>

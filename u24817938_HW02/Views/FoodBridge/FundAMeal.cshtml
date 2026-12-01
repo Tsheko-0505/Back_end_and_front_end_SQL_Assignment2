@@ -1,0 +1,155 @@
+﻿<!--Layer 1: Creating the basic MVC layout-->
+<!--L1.3 Create the Fund a meal view-->
+@using System.Linq
+
+@model u24817938_HW02.ViewModels.FoodBridgeModel //https://www.c-sharpcorner.com/blogs/how-to-use-multiple-models-in-one-view-in-asp-net-mvc
+
+@{
+	ViewData["Title"] = "Fund a Meal";
+	//In the FoodBridgeController, create a view for this page
+}
+
+<!--Use body to display background image-->
+<body style="background-image: url(@ViewBag.BackgroundImageSrc)">
+</body>
+
+<form id="FundAMealForm" asp-action="FundAMeal" method="post">
+		<!--Use Bootstrapping to make the layout-->
+	<!--This helped so much in terms of placing elements next to each other https://www.w3schools.com/bootstrap5/tryit.asp?filename=trybs_form_grid&stacked=h-->
+	<div class="row">
+		<div class="col">
+			<div>
+				<h1>Fund a meal!</h1>
+			</div>
+
+			<!--This will be placed in the middle-->
+			<!--This is where i got help with the layer of the bootstrapping 
+			https://www.w3schools.com/bootstrap/tryit.asp?filename=trybs_grid_ex5&stacked=h-->
+			<div class="row">
+				<div class="col-4"></div> 
+				<div class="col">
+					<h3>And help us reach our goal!</h3>
+				</div>
+			</div>
+
+			<!--Make blank lines to align components-->
+			<br>
+			<br>
+
+			<!--This will be the description-->
+			<div class="row">
+				<div class = "col-6">
+					<h4>Why donate?</h4>
+					<h5>Please consider donating to our cause as we strive to bridge the gap between those in need and those 
+						who are able to give the needy. We are bridging this gap by building this organization and with your 
+						support, 60% of our earning are distributed to serveral homeless shelters. 
+					</h5>
+				</div>
+			</div>
+			<br>
+			<br>
+			<br>
+			<br>
+		</div>
+		
+		<!--This will be for the group of components on the right-->
+		<div class="col-4">
+			<div class="outline">
+				<h3>Full Name</h3>
+					<select required class="outline" name="DonationUser" id="fullname" placeholder="Dropdown" onchange ="getUserphoneNumber()"
+						asp-items="@(new SelectList(Model.User, "UserID", "UserFirstName"))">
+						<!--this is how to get hidden text: https://stackoverflow.com/questions/5805059/how-do-i-make-a-placeholder-for-a-select-box-->
+						<option value = "" disabled selected hidden>Dropdown</option>
+					</select>
+
+				<h3>Phone Number</h3>
+				<input id="phonenumber" disabled>
+
+				<!--This is for the input component https://www.w3schools.com/bootstrap5/bootstrap_forms.php-->
+				<h3>Donation Amount</h3>
+				<input required type="number" class="form-control" id="donation" placeholder="R 0" name="DonatedAmount" />
+				<br>
+				<!--Code Reference to for java script https://www.w3schools.com/js/tryit.asp?filename=tryjs_whereto_url-->
+				<button class="outline button" type="submit" style="color:orange border 3px" 
+				id="donationbutton">Donation</button>
+			</div>
+		</div>
+
+		
+
+		<!--Progress bar https://www.youtube.com/watch?v=kjhsS4lNZ9o-->
+		<!--Calculate the sum of all donation using LINQ
+					https://www.csharp-examples.net/linq-sum/
+				-->
+		<!--I used Razer to do the normal calculations like in Java. Way easier then Javascript-->
+		<!-- https://www.w3schools.com/asp/razor_syntax.asp -->
+		@{
+			int totalDonated = Model.Donation.Sum(d => d.DonatedAmount);
+			int goal = 50000;
+			//https://learn.microsoft.com/en-us/dotnet/api/system.math.min?view=net-10.0
+			//Calculate the percentage
+			//Round off the percentage 
+			double percentage = Math.Round(Math.Min(100.0, totalDonated * 100.0 / goal),0);
+
+			@if (totalDonated >= goal)
+			{
+				<script>
+					alert("Goal reached! Thank you, we've raised the full R @goal.");
+				</script>
+			}
+		}
+		<div >
+			<h3 style="color:white" id="donationOutput">R @totalDonated raised towards our cause!</h3>
+
+			<div class="donation_progress">
+				<div class="progress_fill" style="width:@(percentage)%">
+				</div>
+				<span class="progress_text_left">
+					<h4 style="color:white">@percentage%</h4>
+				</span>
+				<span class="progress_text_right">
+					<h4 style="color:white">R @goal</h4>
+				</span>
+			</div>
+		</div>
+		
+
+		<!--Thank you-->
+		<div class="col-4"></div> 
+		<div class="col-4 text-center">
+			<h1 style="color:black">
+				Thank You!
+			</h1>
+			<img src="@ViewBag.ThankYouImageSrc" style="width:180px; height:180px;"/>
+		</div> 
+	</div>
+
+	<!--Make the progress bar dynamic https://www.youtube.com/watch?v=kjhsS4lNZ9o-->
+
+
+
+
+	<!--This will make it so that the bootstrapping width is 100% https://www.w3schools.com/bootstrap5/tryit.asp?filename=trybs_gs_container-fluid&stacked=h-->
+	<!--To make this possible go to solution explorer View/Shared/Layout -->
+
+	
+</form>
+
+
+<script>
+	function getUserphoneNumber(){
+		var userID = document.getElementById("fullname").value;
+
+		//show a message that the userid is selected
+		//alert("Select UserId: "+userID);
+
+		@foreach (var item in Model.User)
+		{
+			<text>
+				if ("@item.UserID" == userID){
+					document.getElementById("phonenumber").value = "@item.UserPhoneNumber";
+				}
+			</text>
+		}
+	}
+</script>

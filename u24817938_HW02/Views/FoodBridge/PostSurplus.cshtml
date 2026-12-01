@@ -1,0 +1,303 @@
+﻿<!--Layer 1: Creating the basic MVC layout-->
+<!--L1.3 Create the Post Surplus view-->
+@model u24817938_HW02.ViewModels.FoodBridgeModel //https://www.c-sharpcorner.com/blogs/how-to-use-multiple-models-in-one-view-in-asp-net-mvc
+
+@{
+	ViewData["Title"] = "PostSurplus";
+	//In the FoodBridgeController, create a view for this page
+}
+
+<!--Use body to display background image-->
+<body style="background-image: url(@ViewBag.BackgroundImageSrc)">
+</body>
+
+<!--When the post button is pressed, it will first create the item in the database and then reset all the form-->
+<form id="PostSurplusForm" asp-action="PostSurplus" method="post" enctype="multipart/form-data">
+		<div class="contrainer">
+		<div>
+			<div>
+				<h1>Post Surplus</h1>
+			</div>
+			<!--heading-->
+		</div>
+	</div>
+
+		<div class ="outline">
+			<div class= "row">
+				<div class ="col-3">
+					<h4>Your Details</h4>
+				</div>
+				<div class ="col-3">
+					<h4>Item Details</h4>
+				</div>
+				<!--2 empty columns-->
+				<div class ="col-3"></div>
+				<div class ="col-3"></div>
+			</div>
+
+			<!--Data: Labels-->
+			<div class ="row">
+				<div class="col-3">
+					<h6>Full Name</h6>
+				</div>
+				<div class="col-3">
+					<h6>Item Name</h6>
+				</div>
+				<div class="col-3">
+					<h6>Quantity</h6>
+				</div>
+				<div class="col-3">
+					<h6>Image</h6>
+				</div>
+			</div>
+
+			<!--Data: Elements-->
+			<div class ="row">
+				<div class="col-3">
+					<select required class="outline" name="ItemUser" id="fullname" placeholder="Dropdown" onchange ="getUserphoneNumber()"
+						asp-items="@(new SelectList(Model.User, "UserID", "UserFirstName"))">
+						<!--this is how to get hidden text: https://stackoverflow.com/questions/5805059/how-do-i-make-a-placeholder-for-a-select-box-->
+						<option value = "" disabled selected hidden>Dropdown</option>
+					</select>
+					<p id="nameIndex"></p>
+				</div>
+				<div class="col-3">
+					<input type="text" class="form-control" id="itemname" placeholder="Input" name="ItemName">
+				</div>
+				<div class="col-3">
+					<input required type="number" class="form-control" id="quantity" placeholder="Input" name="ItemQuantity">
+				</div>
+				<div class="col-3">
+					<!--I am going to temporarily store an empty image that will get filled once the user uploads an image-->
+					<!-- https://www.w3schools.com/html/tryit.asp?filename=tryhtml_images_trulli-->
+					<img id="preview" src="" alt="Preview"  style="display:none; width:200px; height:200px;">
+				</div>
+			</div>
+			<br>
+			<br>
+
+			<!--Data: Labels-->
+			<div class ="row">
+				<div class="col-3">
+					<h6>Phone Number</h6>
+				</div>
+				<div class="col-3">
+					<h6>Category</h6>
+				</div>
+				<div class="col-3">
+					<h6>Best-Before date</h6>
+				</div>
+				
+			</div>
+
+			<!--Data: Elements-->
+			<div class ="row">
+				<div class="col-3">
+					<input id="phonenumber" disabled>
+					
+				</div>
+				<div class="col-3">
+					<select required class="outline" name="ItemCategory" id="category" placeholder="Dropdown" onchange="getCategoryIndex()" 
+						asp-items="@(new SelectList(Model.Category, "CategoryID", "CategoryName"))">
+						<!--https://www.w3schools.com/tags/tryit.asp?filename=tryhtml_select-->
+						<option value = "" disabled selected hidden>Dropdown</option>
+					</select>
+				</div>
+				<div class="col-3"> <!-- https://www.w3schools.com/html/tryit.asp?filename=tryhtml_input_date -->
+					<input required type="date" class="form-control" id="bestbeforedate" placeholder="dd/mm/yyyy" name="ItemBestBeforeData">
+				</div>
+				
+			</div>
+			<br>
+			<br>
+
+			<!--Data: Labels-->
+			<div class ="row">
+				<div class="col-3">
+					<h6>Item Note</h6>
+				</div>
+				<div class="col-3">
+					<h6>Item Type</h6>
+				</div>
+				<div class="col-3">
+					<h6>Storage</h6>
+				</div>
+				<div class="col">
+					
+				</div>
+			</div>
+
+			<!--Data: Elements-->
+			<div class ="row">
+				<div class="col-3">
+					<input type="text" class="form-control" id="itemnote" placeholder="Input" name="ItemNote">
+				</div>
+				<div class="col-3">
+					<!--This is the prompt i used: I asked Google AI "This is the itemtype table, in C# i want to show the Itemtype where the 
+					itemtypeID = categoryID Insert Into ItemType (ItemTypeName,CategoryID) Values ('Bread',1),('Pastries',1),('Cakes',1), ('Fruit',2),
+					('Vegetables',2),('Herbs',2), ('Curry',3),('Stew',3),('Rice & Pap',3),('Sandwiches',3), ('Milk',4),('Yoghurt',4),('Cheese',4), 
+					('Tinned Goods',5),('Grains & Cereal',5),('Beverages',5); C# code: asp-items="@(new SelectList(Model.ItemType,"CategoryID", "ItemTypeName"))">" -->
+					<select required name="itemtype" id="itemtype" class="outline">
+						<option value = "" disabled selected hidden>Dropdown</option>
+					</select>
+					
+				</div>
+				<div class="col-3">
+					<!--https://www.w3schools.com/tags/tryit.asp?filename=tryhtml5_input_type_radio-->
+					<div class="row">
+						<div class="col">
+							<input type ="radio" id="ambient" value="ambient" name="ItemStorage">
+							<label for="ambient">Ambient</label>
+						</div>
+						<div class="col">
+							<input type ="radio" id="chilled" value="chilled" name="ItemStorage">
+							<label for="chilled">Chilled</label>
+						</div>
+						<div class="col">
+							<input type ="radio" id="frozen" value="frozen" name="ItemStorage">
+							<label for="frozen">Frozen</label>
+						</div>
+						<div></div>
+					</div>
+				</div>
+				<div class="col-3">
+					<!--Make an upload button https://www.youtube.com/watch?v=T3PDgtliezo -->
+					<span id="customText">No file chosen, yet</span>
+					<input type="file" id="realComponent" name="itemimage" accept="image/*" hidden="hidden"/>
+					<button required class="outline button" type="button" style="color:orange border 3px"
+						id="uploadimagebutton"  >Upload Image
+					</button>
+				</div>
+			</div>
+			<br>
+			<br>
+
+			<!--Data: Labels-->
+			<div class ="row">
+				<div class="col-3"></div>
+				<div class="col-3">
+					<h6>Suburb</h6>
+				</div>
+				<div class="col-3"></div>
+				<div class="col-3"></div>
+			</div>
+
+			<!--Data: Elements-->
+			<div class ="row">
+				<div class="col-3"></div>
+				<div class="col-3">
+					<select required class="outline" name="ItemSuburb" id="suburb" placeholder="Dropdown" 
+						asp-items="@(new SelectList(Model.Suburb, "SuburbID", "SuburbName"))">
+						<option value = "" disabled selected hidden>Dropdown</option>
+					</select>
+				</div>
+				<div class="col-3"></div>
+				<div class="col-3"></div>
+			</div>
+			<br>
+			<br>
+
+			<!--Data: Elements-->
+			<div class ="row">
+				<div class="col-3"></div>
+				<div class="col-3"></div>
+				<div class="col-3"></div>
+				<div class="col-3">
+					<button class="outline button" type="submit" style="color:orange border 3px" 
+				id="postbutton" onclick="resetFunction()">Post</button>
+				</div>
+			</div>
+		</div>
+	</div>
+</form>
+
+
+<script>
+	//This function will reset the form to default values-->
+	//Reference: https://www.w3schools.com/js/tryit.asp?filename=tryjs_form_reset-->
+	
+	//test in VS code-->
+	//Get the index of the category
+	//https://www.w3schools.com/js/tryit.asp?filename=try_dom_option_index
+function getCategoryIndex(){
+		
+		//document.getElementById("answer").innerHTML = document.getElementById("category").selectedIndex;
+		
+		//save the category index in a variable
+		var categoryID = document.getElementById("category").value;
+		//now ther are have gotten the value of the category, i am going to populate the itemtype select with 
+		//the matching foreign key category index value
+		//get the id of the itemtype dropdown
+		var itemtype = document.getElementById("itemtype");
+		//Clear the drop down each time the function starts
+		itemtype.innerHTML = '<option value="" disabled selected hidden>Dropdown</option>';
+		//make a loop to display each item that matches the category index value
+		@foreach (var item in Model.ItemType)
+		{
+			//add text so that Razer treats the following code as html and not C# or javascript
+			<text>
+			if ("@item.CategoryID" == categoryID){
+				itemtype.innerHTML += `<option value="@item.ItemTypeID">@item.ItemTypeName</option>`;
+				//itemtype.innerHTML += `<asp-items="@(new SelectList(Model.ItemType,"CategoryID", "ItemTypeName"))">>`
+			}
+			</text>
+		}
+	}
+	getCategoryIndex();
+	
+
+	function getUserphoneNumber(){
+		var userID = document.getElementById("fullname").value;
+
+		//show a message that the userid is selected
+		//alert("Select UserId: "+userID);
+
+		@foreach (var item in Model.User)
+		{
+			<text>
+				if ("@item.UserID" == userID){
+					document.getElementById("phonenumber").value = "@item.UserPhoneNumber";
+				}
+			</text>
+		}
+	}
+	
+	//
+	function GetImage(){
+		var image = document.getElementById("itemimage");
+	}
+
+	//https://www.youtube.com/watch?v=T3PDgtliezo
+	//Create a variable to get the input id 
+	var realElement = document.getElementById("realComponent");
+	//Create a variable to get the button id 
+	var customerButtion = document.getElementById("uploadimagebutton");
+	//Create a variable to get text id
+	var customText = document.getElementById("customText");
+	//Create a variable to get teh preview id
+	var preview = document.getElementById("preview");
+
+	//when the custom buttion is clicked, it will invoke the input button to respond
+	customerButtion.addEventListener("click",function(){
+		realElement.click();
+	});
+
+	realElement.addEventListener("change", function(){
+		if(realElement.value){
+			//if there is an image, the text not file chosen will be removed
+			customText.innerHTML = "";  
+			//fill in the image preview with the uploaded image
+			//https://stackoverflow.com/questions/4459379/preview-an-image-before-it-is-uploaded
+			preview.src = URL.createObjectURL(realElement.files[0]);
+			preview.style.display = "block";
+		}
+		else{
+			customText.innerHTML = "No file chosen, yet";
+			preview.src = "";
+			preview.style.display = "none";
+		}
+	});
+	
+</script>
+
+	

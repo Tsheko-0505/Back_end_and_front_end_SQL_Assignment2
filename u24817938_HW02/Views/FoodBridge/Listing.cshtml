@@ -1,0 +1,263 @@
+﻿<!--Layer 1: Creating the basic MVC layout-->
+<!--L1.3 Create the Listing view-->
+
+<!--I added a viewmodel called FoodBridgeData using https://www.youtube.com/watch?v=NfUccG5faBQ&t=288s-->
+@model u24817938_HW02.ViewModels.FoodBridgeModel //https://www.c-sharpcorner.com/blogs/how-to-use-multiple-models-in-one-view-in-asp-net-mvc
+
+<!--Use body to display background image-->
+<body style="background-image: url(@ViewBag.BackgroundImageSrc)">
+</body>
+<!--First make the design of the webpage, ill connect the components after that -->
+<h1>Listings</h1>
+
+<!--When the clear button is pressed, reset all the form-->
+<form id="ListngForm">
+		<!--In INF272 Lecture 5 slides: Bootstrap grid-->
+	<div class="row">
+		<div class="col-3">Category</div>
+		<div class="col-3">Item Type</div>
+		<div class="col-3">Suburb</div>
+	</div>
+	<!--Use the bootstrap to align the drop down button with the labels-->
+	<div class="row">
+		<!--
+		So let's break down how i got here
+		I Referenced a normal HTML <select> Tag from https://www.w3schools.com/tags/tag_select.asp
+		I soured the internet to find out implement the model to: https://www.youtube.com/watch?v=cdenia3zO5k
+		After testing out a combination of code, the following works
+		The name is customizable for the select, and the class is outline. These are from https://www.w3schools.com/tags/tag_select.asp
+		The 3rd parameter is id, this is where it gets the data from
+		I changed the id to the asp-items from the youtube video https://www.youtube.com/watch?v=cdenia3zO5k 7:16/10:00
+		Instead of the select getting the data from the id, it will get it from the asp-item model
+		We use the SelectList to specify the columns that will be used-->
+		<div class="col-3">
+			<select name="categoryID" id="categoryID" class="outline" onchange="getCategoryIndex()" 
+				asp-items="@(new SelectList(Model.Category, "CategoryID", "CategoryName"))">
+				
+			</select>
+		</div>
+		<div class="col-3">
+			<select name="itemtype" id="itemtype" class="outline" 
+				asp-items="@(new SelectList(Model.ItemType,"ItemTypeID", "ItemTypeName"))">
+				
+			</select>
+		</div>
+		<div class="col-3">
+			<select name="suburb" id="suburb" class="outline" 
+				asp-items="@(new SelectList(Model.Suburb, "SuburbID", "SuburbName"))">
+				
+			</select>
+		</div>
+		<!--Make button look neat by using https://www.w3schools.com/tags/tryit.asp?filename=tryhtml_button_test-->
+		<div class="col-2">
+			<button class="outline button" type="button" onclick="searchFunction()">Search</button>
+		</div>
+		<div class="col-1">
+			<button class="outline button" type="button" onclick="resetFunction()">Clear</button>
+		</div>
+	</div>
+	<br> <!--Skip line to make space between components-->
+
+	<!--Check if items saved in databse-->
+	<div class="product_grid">
+		<!--This is going to create a product grid 
+			https://www.youtube.com/watch?v=LIKCqpira4c
+		-->
+		@foreach(var item in Model.Item)
+		{
+			//Convert the byte[] image from the database back into a base64 string 
+			//https://www.c-sharpcorner.com/forums/retireve-multiple-images-from-database-and-show-in-view
+			string imageSrc="";
+			if (item.ItemImage != null)
+			{
+				imageSrc = "data:image/png;base64,"+Convert.ToBase64String(item.ItemImage);
+			}
+
+			<div class="outline listing_card" style="background-color: white;"
+			data-category="@item.ItemCategory" data-suburb="@item.ItemSuburb">
+				<div class="product_image">
+					<img src="@imageSrc">
+				</div>
+				
+				<div class="product_info">
+					<button required class="outline button" type="button" style="color:orange border 3px"
+						disabled >@item.ItemStatus
+					</button>
+					<h3>Item: @item.ItemName</h3>
+					<h5>Best before: @item.ItemBestBeforeData</h5>
+					<h5>Quantity: @item.ItemQuantity</h5>
+					<h5>Storage: @item.ItemStorage</h5>
+					<h3>Item Notes</h3>
+					<h5>@item.ItemNote</h5>
+					
+					<h5>Posted by: @item.ItemUser</h5>
+				</div>
+
+
+				@*I am commenting in Razer because the normal comment doesnt want to work 
+					i am going to pass the item id to the claim view
+					when the claim view loads. it will load with the item information from gotten from
+					the item id passed
+					https://stackoverflow.com/questions/67607011/what-kind-of-instance-creation-is-this-new-id-item-id
+				*@
+				@*only show the claim button if the status is claimed, using Razor*@
+				@if (item.ItemStatus != "Claimed")
+				{
+					<div>
+						<button required class="outline button" type="button" style="color:orange border 3px"
+							onclick="location.href='@Url.Action("Claim","FoodBridge", new{itemid = item.ItemID})'"  id="viewlisting">Claim
+						</button>
+					</div>
+				}
+			</div>
+		}
+	</div>
+
+
+	<!--This is to create teh product grid-->
+	@*
+	<div class = "product_grid">
+		@foreach (var item in Model)
+		{
+			<div class ="product-image">
+		}
+	</div>
+	*@
+
+	<!--For whatever reason, every since i create the view model to combine all the models into an object
+		this comment code has been running and gives me errors. so i googled how to comment it in such a way 
+		that it doesnt run. https://learn.microsoft.com/en-us/aspnet/core/mvc/views/razor?view=aspnetcore-10.0
+		i am going to try comment it using the razor method
+	-->
+
+	<!--Update, the razor code worked, but now the commented code is basically unsuable because of how many times 
+		i changed it to try fit the view model. Reason i changed it is because the code crashed the WHOLE PROGRAM
+		
+	-->
+
+	@*
+	<!--Testing; Should display the list of categories-->
+	<!--Referencd https://www.youtube.com/watch?v=6MLLzFZ6P2w 21:05 / 1:26:18-->
+	<!--By the grace and mercy of God alone, it worked!!!-->
+	<!--
+		Update code because added in view model
+	<table>
+		<tr>
+			<th>
+				@Html.DisplayNameFor(model => model.Category.CategoryID)
+			</th>
+			<th>
+				@Html.DisplayNameFor(model => model.Category.CategoryName)
+			</th>
+		</tr>
+		
+		@foreach (var category in Model.Category)
+		{
+			@Html.HiddenFor(modelItem => category.CategoryID)
+			<tr>
+				<td>
+					@Html.DisplayFor(modelItem => category.CategoryID)
+				</td>
+				<td>
+					@Html.DisplayFor(modelItem => category.CategoryName)
+				</td>
+			</tr>
+		}
+	</table>
+	-->
+
+	<!--Onto the next stage of the list which is make it a dropdown list-->
+	<!--
+	So let's break down how i got here
+	I Referenced a normal HTML <select> Tag from https://www.w3schools.com/tags/tag_select.asp
+	I soured the internet to find out implement the model to: https://www.youtube.com/watch?v=cdenia3zO5k
+	After testing out a combination of code, the following works
+	The name is customizable for the select, and the class is outline. These are from https://www.w3schools.com/tags/tag_select.asp
+	The 3rd parameter is id, this is where it gets the data from
+	I changed the id to the asp-items from the youtube video https://www.youtube.com/watch?v=cdenia3zO5k 7:16/10:00
+	Instead of the select getting the data from the id, it will get it from the asp-item model
+	We use the SelectList to specify the columns that will be used
+	<select name="Categories" class="outline" asp-items="@(new SelectList(Model, "CategoryID", "CategoryName"))">
+		<option value="">-- Select --</option>
+	</select>
+	-->
+	*@
+
+</form>
+
+
+<script>
+	function getCategoryIndex(){
+		
+		//document.getElementById("answer").innerHTML = document.getElementById("category").selectedIndex;
+		
+		//save the category index in a variable
+		var categoryID = document.getElementById("categoryID").value;
+		//now ther are have gotten the value of the category, i am going to populate the itemtype select with 
+		//the matching foreign key category index value
+		//get the id of the itemtype dropdown
+		var itemtype = document.getElementById("itemtype");
+		//Clear the drop down each time the function starts
+		itemtype.innerHTML = '<option value="" disabled selected hidden>Dropdown</option>';
+		//make a loop to display each item that matches the category index value
+		@foreach (var item in Model.ItemType)
+		{
+			//add text so that Razer treats the following code as html and not C# or javascript
+			<text>
+			if ("@item.CategoryID" == categoryID){
+				itemtype.innerHTML += `<option value="@item.ItemTypeID">@item.ItemTypeName</option>`;
+				//itemtype.innerHTML += `<asp-items="@(new SelectList(Model.ItemType,"CategoryID", "ItemTypeName"))">>`
+			}
+			</text>
+		}
+	}
+	
+	getCategoryIndex()
+
+	//I am going to create a search function 
+	//https://www.w3schools.com/howto/tryit.asp?filename=tryhow_js_filter_list
+	function searchFunction(){
+		//Create variables and get their id
+		var category = document.getElementById("categoryID");
+		var suburb = document.getElementById("suburb");
+
+		//the selected value (the ID) and the selected text (the name)
+		//make all values lower case https://www.w3schools.com/w3css/tryit.asp?filename=tryw3css_filters_table
+		var catValue = category.value.toLowerCase();
+		var catText = category.options[category.selectedIndex].text.toLowerCase();
+		var subValue = suburb.value.toLowerCase();
+		var subText = suburb.options[suburb.selectedIndex].text.toLowerCase();
+		//get all the product cards id
+		var cards = document.getElementsByClassName("listing_card");
+		for (i = 0; i < cards.length; i++){
+			//loop through the cards checking for the attributes match
+			var cardCategory = cards[i].getAttribute("data-category").toLowerCase();
+			var cardSuburb = cards[i].getAttribute("data-suburb").toLowerCase();
+
+			//looking for value ID or name 
+			var categoryMatch = (catValue === "") || cardCategory === catValue || cardCategory === catText;
+			var suburbMatch = (subValue === "") || cardSuburb === subValue || cardSuburb === subText;
+
+			//if there is a match, display it
+			if (categoryMatch && suburbMatch) {
+			cards[i].style.display = "";
+			}
+			//hide the product that dont match
+			else {
+			cards[i].style.display = "none";
+			}
+		}
+	}
+
+	function resetFunction(){
+		document.getElementById("ListngForm").reset();
+
+		getCategoryIndex();
+
+		//show every card again
+		var cards = document.getElementsByClassName("listing_card");
+		for (var i = 0; i < cards.length; i++){
+			cards[i].style.display = "";
+		}
+	}
+</script>

@@ -1,0 +1,169 @@
+html {
+  font-size: 14px;
+}
+
+@media (min-width: 768px) {
+  html {
+    font-size: 16px;
+  }
+}
+
+.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
+  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
+}
+
+html {
+  position: relative;
+  min-height: 100%;
+}
+
+body {
+  margin-bottom: 60px;
+}
+
+/*Make heading 1 larger as shown in the rubric*/
+h1 {
+    font-size: 60px;
+
+    /*Refernce to make text bold https://www.w3schools.com/cssref/pr_font_weight.php */
+    font-weight: bold;
+}
+
+/*Referenced from: https://www.w3schools.com/css/tryit.asp?filename=trycss_outline_intro */
+/*I added rounded the corners*/
+/*This is for the items*/
+h2 {
+    font-size: 20px;
+    font-weight: bold;
+}
+
+h3 {
+    font-size: 30px;
+}
+
+/*This is for all the orange text*/
+h4 {
+    font-size: 25px;
+    color: orange;
+}
+
+h5 {
+    font-size: 19px;
+    color: darkgrey;
+}
+
+/*Smallest test*/
+h6 {
+    font-size: 25px;
+}
+/*this will make the dropdown grey https://stackoverflow.com/questions/5805059/how-do-i-make-a-placeholder-for-a-select-box */
+select:invalid {
+    color: grey;
+}
+
+.outline {
+    border: 2px solid black;
+    border-radius: 10px; /*https://www.w3schools.com/css/css3_borders.asp */
+    margin: auto;
+    padding: 10px;
+    width: 100%;
+}
+.dropdown_outline {
+    width: auto;
+}
+
+/*Progress bar https://www.youtube.com/watch?v=kjhsS4lNZ9o*/
+.donation_progress{
+    position: relative;
+    width: 100%;
+    height: 40px;
+    background-color: lightgrey;
+    border-radius: 5px;
+    transition: all 0.2s;
+}
+
+.progress_fill {
+    width: 0%;
+    height: 100%;
+    background-color: orange;
+    border-radius: 5px;
+}
+
+.progress_text_left {
+    position: absolute;
+    top: 4px;
+    left: 5px;
+}
+
+.progress_text_right{
+    position: absolute;
+    top:4px;
+    right:5px;
+}
+/*Buttons https://www.w3schools.com/css/tryit.asp?filename=trycss_buttons_hover */
+.button{
+    transition-duration: 0.4s;
+}
+/*Button hover effect */
+    .button:hover {
+        background-color: orange;
+        border: 2px solid orange;
+    }
+
+/*Images*/
+.image_size {
+    width: 600px;
+    height: 600px;
+    
+}
+
+    .image_size img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+    }
+
+
+/*Listing page
+    https://www.youtube.com/watch?v=LIKCqpira4c
+*/
+
+.product_grid{
+    display: grid;
+    grid-template-columns: repeat(3,1fr);
+    gap:24px;
+    
+}
+
+.product_image{
+    height:200px;
+    width: 100%;
+    padding:2px;
+    
+}
+
+    .product_image img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+
+.product_info {
+    padding: 18px;
+    display: flex;
+    flex-direction:column;
+    flex-grow: 1;
+}
+
+input{
+    width: 100%;
+    height:45px;
+}
+
+/*https://www.w3schools.com/html/html_images_background.asp */
+body {
+    background-image: url('@ViewBag.BackgroundImageSrc');
+    background-size: cover;
+}
+
